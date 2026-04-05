@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="description" content="DiB — The premium marketplace connecting forward-thinking brands with authentic creators. Built for results that compound.">
+<meta name="theme-color" content="#050709">
+<title>DiB — Dear Influencer Brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  DIB v3 — DESIGN SYSTEM                                      ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+
+:root {
+  /* Palette */
+  --ink:       #050709;
+  --ink-1:     #0a0d12;
+  --ink-2:     #0f1318;
+  --ink-3:     #161c24;
+  --ink-4:     #1e2733;
+  --wire:      rgba(255,255,255,0.06);
+  --wire-md:   rgba(255,255,255,0.10);
+  --wire-hi:   rgba(255,255,255,0.16);
+  --lime:      #b9f53a;
+  --lime-dim:  rgba(185,245,58,0.10);
+  --lime-glow: rgba(185,245,58,0.28);
+  --cyan:      #22d3ee;
+  --cyan-dim:  rgba(34,211,238,0.10);
+  --amber:     #fbbf24;
+  --red:       #f87171;
+  --snow:      #f0f5fc;
+  --mist:      #8896aa;
+  --fog:       #4a5568;
+
+  /* Type */
+  --f-display: 'Cabinet Grotesk', sans-serif;
+  --f-body:    'Instrument Sans', sans-serif;
+
+  /* Radii */
+  --r-sm:  8px;
+  --r-md:  14px;
+  --r-lg:  22px;
+  --r-xl:  32px;
+
+  /* Motion */
+  --ease-out:  cubic-bezier(0.16,1,0.3,1);
+  --ease-in:   cubic-bezier(0.4,0,1,1);
+  --ease-bounce: cubic-bezier(0.34,1.56,0.64,1);
+  --t: 0.28s;
+
+  /* Shadows */
+  --shadow-sm:   0 2px 8px rgba(0,0,0,0.4);
+  --shadow-md:   0 8px 32px rgba(0,0,0,0.5);
+  --shadow-lime: 0 0 48px rgba(185,245,58,0.18);
+}
+
+/* ── Reset ─────────────────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family: var(--f-body);
+  background: var(--ink);
+  color: var(--snow);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  cursor: none;
+}
+::selection { background: var(--lime); color: #000; }
+a { text-decoration: none; color: inherit; }
+img, svg { display: block; }
+button { font-family: var(--f-body); cursor: none; }
+input, select, textarea { font-family: var(--f-body); }
+
+/* ── Custom Cursor ─────────────────────────────────────────────── */
+#cursor-dot, #cursor-ring {
+  position: fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  transform: translate(-50%,-50%);
+  transition: opacity 0.3s;
+}
+#cursor-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lime);
+  transition: transform 0.1s var(--ease-out);
+}
+#cursor-ring {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1.5px solid rgba(185,245,58,0.5);
+  transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out),
+              border-color 0.35s, transform 0.12s var(--ease-out);
+}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring {
+  width: 48px; height: 48px;
+  border-color: var(--lime);
+  background: rgba(185,245,58,0.08);
+}
+
+/* ── Loader ─────────────────────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0; z-index: 9998;
+  background: var(--ink);
+  display: flex; flex-direction:column; align-items:center; justify-content:center;
+  gap: 28px;
+  transition: opacity 0.7s var(--ease-out), visibility 0.7s;
+}
+#loader.gone { opacity:0; visibility:hidden; pointer-events:none; }
+.loader-wordmark {
+  font-family: var(--f-display);
+  font-size: 56px; font-weight: 900;
+  letter-spacing: -3px;
+  background: linear-gradient(110deg, var(--lime), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip:text;
+  animation: wordmark-pulse 1.4s var(--ease-out) infinite alternate;
+}
+@keyframes wordmark-pulse { from{opacity:1} to{opacity:0.5} }
+.loader-track {
+  width: 200px; height: 1.5px; background: var(--wire);
+  border-radius:99px; overflow:hidden;
+}
+.loader-fill {
+  height:100%; width:0;
+  background: linear-gradient(90deg, var(--lime), var(--cyan));
+  border-radius:99px;
+  animation: fill-progress 2s var(--ease-out) forwards;
+}
+@keyframes fill-progress { to { width:100% } }
+.loader-status {
+  font-size: 12px; color: var(--fog); letter-spacing:0.12em;
+  text-transform:uppercase;
+}
+
+/* ── Nav ────────────────────────────────────────────────────────── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  padding: 0;
+  transition: background var(--t) var(--ease-out),
+              border-color var(--t) var(--ease-out),
+              backdrop-filter var(--t);
+}
+nav.solid {
+  background: rgba(5,7,9,0.88);
+  backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--wire);
+}
+.nav-wrap {
+  max-width: 1240px; margin: 0 auto;
+  padding: 20px 32px;
+  display: flex; align-items:center; justify-content:space-between;
+  gap: 24px;
+}
+.nav-logo {
+  font-family: var(--f-display);
+  font-size: 24px; font-weight: 900; letter-spacing: -1px;
+  background: linear-gradient(110deg, var(--lime), var(--cyan));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  flex-shrink:0;
+}
+.nav-links {
+  display:flex; align-items:center; gap:32px; list-style:none;
+}
+.nav-links a {
+  font-size:14px; font-weight:500; color:var(--mist);
+  transition: color var(--t); letter-spacing:0.01em;
+  position:relative;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-4px; left:0; right:0; height:1px;
+  background: var(--lime); transform:scaleX(0); transform-origin:left;
+  transition: transform 0.3s var(--ease-out);
+}
+.nav-links a:hover { color:var(--snow); }
+.nav-links a:hover::after { transform:scaleX(1); }
+.nav-actions { display:flex; align-items:center; gap:10px; }
+.hamburger {
+  display:none; flex-direction:column; gap:5px;
+  width:38px; height:38px; align-items:center; justify-content:center;
+  background:transparent; border:1px solid var(--wire-md); border-radius:var(--r-sm);
+  transition: border-color var(--t);
+}
+.hamburger:hover { border-color:var(--lime); }
+.hamburger span {
+  display:block; width:16px; height:1.5px;
+  background:var(--mist); transition:all var(--t) var(--ease-out);
+}
+.hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(4.5px,4.5px); }
+.hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+.hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(4.5px,-4.5px); }
+
+/* Mobile drawer */
+.mobile-drawer {
+  position:fixed; inset:0; z-index:190;
+  background: var(--ink-1);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:36px;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition: opacity 0.4s var(--ease-out), visibility 0.4s;
+}
+.mobile-drawer.open { opacity:1; visibility:visible; pointer-events:all; }
+.mobile-drawer a {
+  font-family:var(--f-display); font-size:40px; font-weight:900;
+  letter-spacing:-2px; color:var(--snow);
+  transition: color 0.2s;
+}
+.mobile-drawer a:hover { color:var(--lime); }
+.mobile-drawer-actions { display:flex; flex-direction:column; gap:12px; width:260px; }
+
+/* ── Buttons ────────────────────────────────────────────────────── */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:10px 20px; border:none; border-radius:var(--r-sm);
+  font-size:13.5px; font-weight:600; letter-spacing:0.01em;
+  white-space:nowrap; position:relative; overflow:hidden;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s, background 0.2s, opacity 0.2s;
+}
+.btn::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,0.08),transparent);
+  opacity:0; transition:opacity 0.2s;
+}
+.btn:hover::before { opacity:1; }
+.btn:active { transform:scale(0.97); }
+
+.btn-lime {
+  background:var(--lime); color:#0a0d12;
+  box-shadow: 0 0 0 0 var(--lime-glow);
+}
+.btn-lime:hover {
+  transform:translateY(-2px);
+  box-shadow: 0 6px 24px var(--lime-glow);
+}
+.btn-cyan {
+  background:var(--cyan); color:#050709;
+}
+.btn-cyan:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(34,211,238,0.3); }
+.btn-ghost {
+  background:transparent; color:var(--mist);
+  border:1px solid var(--wire-md);
+}
+.btn-ghost:hover { border-color:var(--wire-hi); color:var(--snow); }
+.btn-outline-lime {
+  background:transparent; color:var(--lime);
+  border:1px solid rgba(185,245,58,0.35);
+}
+.btn-outline-lime:hover { background:var(--lime-dim); border-color:var(--lime); }
+.btn-lg { padding:14px 30px; font-size:15px; border-radius:var(--r-md); }
+.btn-xl { padding:17px 38px; font-size:16px; border-radius:var(--r-md); }
+.btn-full { width:100%; }
+.btn-loading { opacity:0.65; pointer-events:none; }
+
+/* ── Noise texture ──────────────────────────────────────────────── */
+body::after {
+  content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
+  opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Hero ───────────────────────────────────────────────────────── */
+.hero {
+  min-height: 100svh; display:flex; align-items:center; justify-content:center;
+  padding: 130px 32px 80px;
+  position:relative; overflow:hidden; text-align:center;
+}
+/* Mesh gradient background */
+.hero-mesh {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden;
+}
+.mesh-blob {
+  position:absolute; border-radius:50%; filter:blur(100px);
+  animation: blob-drift 12s var(--ease-out) infinite alternate;
+  will-change:transform;
+}
+.blob-1 {
+  width:700px; height:700px;
+  background:radial-gradient(circle at center, rgba(185,245,58,0.12), transparent 65%);
+  top:-200px; left:-200px; animation-duration:14s;
+}
+.blob-2 {
+  width:600px; height:600px;
+  background:radial-gradient(circle at center, rgba(34,211,238,0.10), transparent 65%);
+  bottom:-150px; right:-150px; animation-delay:-7s; animation-duration:10s;
+}
+.blob-3 {
+  width:400px; height:400px;
+  background:radial-gradient(circle at center, rgba(185,245,58,0.06), transparent 65%);
+  top:40%; left:60%; animation-delay:-3s;
+}
+@keyframes blob-drift {
+  from { transform:translate(0,0) rotate(0deg) scale(1); }
+  to   { transform:translate(40px,30px) rotate(8deg) scale(1.06); }
+}
+.hero-grid {
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 100%);
+}
+.hero-content { position:relative; z-index:2; max-width:860px; }
+.hero-pill {
+  display:inline-flex; align-items:center; gap:9px;
+  padding:6px 16px; border-radius:99px;
+  border:1px solid rgba(185,245,58,0.22);
+  background:rgba(185,245,58,0.06);
+  font-size:12.5px; font-weight:600; color:var(--lime); letter-spacing:0.03em;
+  margin-bottom:32px;
+}
+.pill-dot {
+  width:7px; height:7px; border-radius:50%; background:var(--lime);
+  box-shadow:0 0 0 0 var(--lime-glow);
+  animation: ping 2.4s ease-in-out infinite;
+}
+@keyframes ping {
+  0%,100%{box-shadow:0 0 0 0 rgba(185,245,58,0.6)}
+  50%{box-shadow:0 0 0 8px rgba(185,245,58,0)}
+}
+.hero h1 {
+  font-family:var(--f-display);
+  font-size:clamp(48px,7.5vw,92px);
+  font-weight:900; line-height:0.95; letter-spacing:-4px;
+  margin-bottom:26px; color:var(--snow);
+}
+.h1-line { display:block; }
+.h1-accent {
+  background:linear-gradient(110deg, var(--lime) 0%, var(--cyan) 55%, var(--lime) 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  animation: shimmer 4s linear infinite;
+}
+@keyframes shimmer { to{background-position:200% center} }
+.hero-sub {
+  font-size:clamp(16px,2.2vw,20px); color:var(--mist); max-width:560px;
+  margin:0 auto 44px; font-weight:400; line-height:1.65;
+}
+.hero-cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:72px; }
+.hero-proof {
+  display:flex; align-items:center; justify-content:center; gap:0;
+  flex-wrap:wrap; padding:20px 32px;
+  background:var(--ink-2); border:1px solid var(--wire); border-radius:var(--r-lg);
+  max-width:680px; margin:0 auto;
+}
+.proof-stat { padding:0 32px; text-align:center; border-right:1px solid var(--wire); }
+.proof-stat:last-child { border-right:none; }
+.proof-num {
+  font-family:var(--f-display); font-size:30px; font-weight:900; line-height:1;
+  background:linear-gradient(110deg,var(--lime),var(--cyan));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  margin-bottom:4px;
+}
+.proof-label { font-size:11.5px; color:var(--fog); letter-spacing:0.06em; text-transform:uppercase; }
+
+/* ── Trust Strip ────────────────────────────────────────────────── */
+.trust-strip {
+  border-top:1px solid var(--wire); border-bottom:1px solid var(--wire);
+  padding:22px 0; background:var(--ink-1); overflow:hidden;
+}
+.trust-inner {
+  max-width:1100px; margin:0 auto; padding:0 32px;
+  display:flex; align-items:center; gap:0; flex-wrap:wrap;
+}
+.trust-label {
+  font-size:11px; text-transform:uppercase; letter-spacing:0.14em;
+  color:var(--fog); font-weight:600;
+  padding-right:32px; margin-right:32px;
+  border-right:1px solid var(--wire-md); white-space:nowrap; flex-shrink:0;
+}
+.trust-logos { display:flex; align-items:center; gap:36px; flex-wrap:wrap; }
+.trust-logo {
+  font-family:var(--f-display); font-size:15px; font-weight:800;
+  letter-spacing:-0.5px; color:var(--fog); transition:color var(--t);
+}
+.trust-logo:hover { color:var(--lime); }
+
+/* ── Layout Helpers ─────────────────────────────────────────────── */
+.container { max-width:1240px; margin:0 auto; padding:0 32px; }
+.section { padding:108px 0; position:relative; }
+.section-alt { background:var(--ink-1); }
+.eyebrow {
+  display:inline-block; font-size:11.5px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.14em; color:var(--lime);
+  margin-bottom:14px;
+}
+.heading {
+  font-family:var(--f-display);
+  font-size:clamp(30px,4.5vw,52px); font-weight:900;
+  letter-spacing:-2px; line-height:1.05; margin-bottom:14px;
+}
+.lead { font-size:17px; color:var(--mist); font-weight:400; line-height:1.65; }
+.section-head { margin-bottom:68px; }
+.center { text-align:center; }
+.center .lead { max-width:520px; margin:0 auto; }
+
+/* ── Features Grid ─────────────────────────────────────────────── */
+.feat-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1.5px;
+  background:var(--wire); border:1px solid var(--wire);
+  border-radius:var(--r-lg); overflow:hidden;
+}
+.feat-card {
+  background:var(--ink-2); padding:38px 32px;
+  position:relative; overflow:hidden;
+  transition:background var(--t);
+}
+.feat-card::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(185,245,58,0.07), transparent 60%);
+  opacity:0; transition:opacity 0.3s;
+}
+.feat-card:hover { background:var(--ink-3); }
+.feat-card:hover::after { opacity:1; }
+.feat-tag { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--fog); margin-bottom:22px; }
+.feat-icon {
+  width:46px; height:46px; border-radius:var(--r-sm);
+  background:var(--lime-dim); border:1px solid rgba(185,245,58,0.18);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; margin-bottom:20px;
+  transition:background var(--t), border-color var(--t), transform 0.3s var(--ease-bounce);
+}
+.feat-card:hover .feat-icon {
+  background:var(--lime); border-color:var(--lime);
+  transform:scale(1.12) rotate(-4deg);
+}
+.feat-card h3 {
+  font-family:var(--f-display); font-size:18px; font-weight:800; letter-spacing:-0.5px; margin-bottom:10px;
+}
+.feat-card p { font-size:14px; color:var(--mist); line-height:1.7; }
+
+/* ── Process Steps ─────────────────────────────────────────────── */
+.steps-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--wire); border-radius:var(--r-lg); overflow:hidden; }
+.step-tile {
+  background:var(--ink-2); padding:40px 30px; position:relative;
+  transition:background var(--t);
+  overflow:hidden;
+}
+.step-tile::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,var(--lime),var(--cyan));
+  transform:scaleX(0); transform-origin:left;
+  transition:transform 0.5s var(--ease-out);
+}
+.step-tile:hover { background:var(--ink-3); }
+.step-tile:hover::before { transform:scaleX(1); }
+.step-n {
+  font-family:var(--f-display); font-size:64px; font-weight:900;
+  line-height:1; letter-spacing:-4px;
+  background:linear-gradient(135deg,var(--lime),var(--cyan));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  opacity:0.18; margin-bottom:18px;
+}
+.step-tile h3 { font-family:var(--f-display); font-size:18px; font-weight:800; margin-bottom:10px; }
+.step-tile p { font-size:13.5px; color:var(--mist); line-height:1.7; }
+
+/* ── Dashboard Mockup ───────────────────────────────────────────── */
+.dash-section { padding:108px 0; overflow:hidden; }
+.dash-tabs {
+  display:flex; gap:4px; margin-bottom:32px;
+  background:var(--ink-2); border:1px solid var(--wire); border-radius:var(--r-md);
+  padding:4px; width:fit-content;
+}
+.dash-tab {
+  padding:10px 24px; border-radius:var(--r-sm);
+  font-size:13.5px; font-weight:600; color:var(--mist);
+  background:transparent; border:none; cursor:none;
+  transition:all var(--t);
+}
+.dash-tab.active { background:var(--lime); color:#000; }
+.dash-tab:not(.active):hover { color:var(--snow); }
+
+/* Dashboard chrome */
+.dash-chrome {
+  background:var(--ink-1); border:1px solid var(--wire-md);
+  border-radius:var(--r-xl); overflow:hidden;
+  box-shadow:var(--shadow-md), 0 0 80px rgba(185,245,58,0.06);
+  position:relative;
+}
+.dash-chrome::before {
+  content:''; position:absolute; top:-1px; left:10%; right:10%; height:1px;
+  background:linear-gradient(90deg,transparent,var(--lime),transparent);
+}
+.dash-titlebar {
+  background:var(--ink-2); border-bottom:1px solid var(--wire);
+  padding:14px 20px; display:flex; align-items:center; gap:14px;
+}
+.win-dots { display:flex; gap:7px; }
+.win-dot {
+  width:12px; height:12px; border-radius:50%;
+}
+.dot-r { background:#f87171; }
+.dot-y { background:#fbbf24; }
+.dot-g { background:#4ade80; }
+.dash-url {
+  flex:1; background:var(--ink-3); border:1px solid var(--wire);
+  border-radius:6px; padding:6px 14px;
+  font-size:12px; color:var(--fog); text-align:left;
+  display:flex; align-items:center; gap:8px;
+}
+.url-icon { color:var(--lime); font-size:11px; }
+.dash-body { display:flex; min-height:440px; }
+
+/* Sidebar */
+.dash-sidebar {
+  width:210px; background:var(--ink-2); border-right:1px solid var(--wire);
+  padding:20px 14px; flex-shrink:0;
+  display:flex; flex-direction:column; gap:4px;
+}
+.sidebar-logo {
+  font-family:var(--f-display); font-size:16px; font-weight:900; letter-spacing:-0.5px;
+  background:linear-gradient(110deg,var(--lime),var(--cyan));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  padding:8px 10px; margin-bottom:12px;
+}
+.nav-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 10px; border-radius:var(--r-sm);
+  font-size:13px; font-weight:500; color:var(--mist);
+  transition:all var(--t);
+}
+.nav-item.active { background:var(--lime-dim); color:var(--lime); }
+.nav-item:not(.active):hover { background:var(--wire); color:var(--snow); }
+.nav-icon { font-size:14px; width:18px; text-align:center; }
+.sidebar-section-label {
+  font-size:10px; text-transform:uppercase; letter-spacing:0.14em;
+  color:var(--fog); padding:14px 10px 6px; font-weight:700;
+}
+
+/* Dashboard main area */
+.dash-main { flex:1; padding:28px; overflow:hidden; }
+.dash-header-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+.dash-title { font-family:var(--f-display); font-size:20px; font-weight:800; letter-spacing:-0.5px; }
+.dash-date { font-size:12px; color:var(--fog); }
+.stat-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.stat-card {
+  background:var(--ink-3); border:1px solid var(--wire); border-radius:var(--r-md);
+  padding:16px; position:relative; overflow:hidden;
+}
+.stat-card::after {
+  content:''; position:absolute; top:0; right:0;
+  width:40px; height:40px;
+  background:radial-gradient(circle at center, var(--lime-dim), transparent);
+  opacity:0.6;
+}
+.stat-label { font-size:11px; color:var(--fog); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px; }
+.stat-val { font-family:var(--f-display); font-size:22px; font-weight:900; letter-spacing:-1px; }
+.stat-delta {
+  font-size:11px; color:var(--lime); font-weight:600; margin-top:4px;
+  display:flex; align-items:center; gap:3px;
+}
+.stat-delta.down { color:var(--red); }
+
+/* Chart area */
+.chart-row { display:grid; grid-template-columns:1.6fr 1fr; gap:14px; margin-bottom:14px; }
+.chart-card {
+  background:var(--ink-3); border:1px solid var(--wire); border-radius:var(--r-md);
+  padding:16px;
+}
+.chart-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.chart-name { font-size:13px; font-weight:600; }
+.chart-badge {
+  font-size:10.5px; padding:3px 9px; border-radius:99px;
+  background:var(--lime-dim); color:var(--lime); font-weight:600;
+}
+/* Sparkline bars */
+.spark-bars { display:flex; align-items:flex-end; gap:3px; height:70px; }
+.sbar {
+  flex:1; border-radius:3px 3px 0 0;
+  background:linear-gradient(180deg,var(--lime),rgba(185,245,58,0.3));
+  transition:height 1s var(--ease-out);
+  min-width:4px;
+}
+/* Donut */
+.donut-wrap { display:flex; align-items:center; gap:16px; }
+.donut { width:80px; height:80px; flex-shrink:0; }
+.donut circle { fill:none; stroke-width:10; }
+.donut .track { stroke:var(--wire-md); }
+.donut .fill-1 { stroke:var(--lime); stroke-dasharray:150 251; }
+.donut .fill-2 { stroke:var(--cyan); stroke-dasharray:80 251; stroke-dashoffset:-150; }
+.donut-legend { display:flex; flex-direction:column; gap:8px; }
+.legend-item { display:flex; align-items:center; gap:7px; font-size:11.5px; }
+.legend-dot { width:8px; height:8px; border-radius:50%; }
+
+/* Table */
+.table-card {
+  background:var(--ink-3); border:1px solid var(--wire); border-radius:var(--r-md);
+  overflow:hidden;
+}
+.table-head {
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr;
+  padding:10px 16px; background:var(--ink-4);
+  font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; color:var(--fog); font-weight:700;
+}
+.table-row {
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr;
+  padding:11px 16px; border-top:1px solid var(--wire);
+  font-size:12.5px; align-items:center;
+  transition:background 0.15s;
+}
+.table-row:hover { background:var(--ink-4); }
+.creator-info { display:flex; align-items:center; gap:9px; }
+.creator-ava {
+  width:26px; height:26px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800; color:#000;
+  flex-shrink:0;
+}
+.creator-name { font-weight:600; font-size:12.5px; }
+.creator-handle { font-size:10.5px; color:var(--fog); }
+.chip {
+  display:inline-flex; align-items:center;
+  padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:600;
+}
+.chip-lime { background:rgba(185,245,58,0.12); color:var(--lime); }
+.chip-cyan { background:rgba(34,211,238,0.12); color:var(--cyan); }
+.chip-amber { background:rgba(251,191,36,0.12); color:var(--amber); }
+
+/* ── Pricing ───────────────────────────────────────────────────── */
+.pricing-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+}
+.plan-card {
+  background:var(--ink-2); border:1px solid var(--wire); border-radius:var(--r-xl);
+  padding:36px; position:relative; overflow:hidden;
+  transition:transform 0.3s var(--ease-out), border-color var(--t), box-shadow 0.3s;
+}
+.plan-card::after {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background:radial-gradient(ellipse at top, rgba(185,245,58,0.05), transparent 60%);
+  opacity:0; transition:opacity var(--t);
+}
+.plan-card:hover { transform:translateY(-6px); }
+.plan-card:hover::after { opacity:1; }
+.plan-card.starred {
+  border-color:rgba(185,245,58,0.4);
+  background:linear-gradient(160deg, rgba(185,245,58,0.05), var(--ink-2) 55%);
+}
+.plan-card.starred:hover { box-shadow:var(--shadow-lime); }
+.plan-badge {
+  position:absolute; top:22px; right:22px;
+  font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+  background:var(--lime); color:#000; padding:4px 12px; border-radius:99px;
+}
+.plan-tier { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--fog); margin-bottom:18px; }
+.plan-price {
+  font-family:var(--f-display); font-size:54px; font-weight:900; letter-spacing:-3px; line-height:1;
+  margin-bottom:4px;
+}
+.plan-price sup { font-size:24px; font-weight:700; vertical-align:super; letter-spacing:0; }
+.plan-cadence { font-size:13px; color:var(--fog); margin-bottom:28px; }
+.plan-divider { height:1px; background:var(--wire); margin:0 0 22px; }
+.plan-feats { list-style:none; margin-bottom:32px; }
+.plan-feats li {
+  display:flex; align-items:flex-start; gap:10px;
+  font-size:13.5px; color:var(--mist); padding:7px 0;
+}
+.feat-check {
+  width:19px; height:19px; border-radius:50%; flex-shrink:0; margin-top:2px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px;
+  background:var(--lime-dim); border:1px solid rgba(185,245,58,0.2); color:var(--lime);
+}
+
+/* ── Testimonials ───────────────────────────────────────────────── */
+.testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.testi-card {
+  background:var(--ink-2); border:1px solid var(--wire); border-radius:var(--r-xl);
+  padding:30px; transition:border-color var(--t), transform 0.3s var(--ease-out);
+}
+.testi-card:hover { border-color:rgba(185,245,58,0.2); transform:translateY(-4px); }
+.testi-stars { color:var(--amber); font-size:13px; letter-spacing:2px; margin-bottom:16px; }
+.testi-quote { font-size:14.5px; color:var(--mist); line-height:1.7; font-style:italic; margin-bottom:22px; }
+.testi-author { display:flex; align-items:center; gap:12px; }
+.testi-ava {
+  width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--f-display); font-size:14px; font-weight:900; color:#000;
+  background:linear-gradient(135deg,var(--lime),var(--cyan)); flex-shrink:0;
+}
+.testi-name { font-weight:700; font-size:14px; }
+.testi-role { font-size:12px; color:var(--fog); }
+
+/* ── FAQ ────────────────────────────────────────────────────────── */
+.faq-wrap { max-width:760px; margin:0 auto; }
+.faq-item { border-bottom:1px solid var(--wire); }
+.faq-q {
+  width:100%; background:none; border:none; color:var(--snow);
+  font-family:var(--f-body); font-size:16px; font-weight:600;
+  padding:22px 0; text-align:left; cursor:none;
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  transition:color var(--t);
+}
+.faq-q:hover { color:var(--lime); }
+.faq-chevron {
+  width:30px; height:30px; border-radius:var(--r-sm); flex-shrink:0;
+  border:1px solid var(--wire-md); background:transparent;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; color:var(--mist); cursor:none;
+  transition:all var(--t) var(--ease-out);
+}
+.faq-item.open .faq-chevron {
+  background:var(--lime-dim); border-color:var(--lime); color:var(--lime);
+  transform:rotate(45deg);
+}
+.faq-a {
+  max-height:0; overflow:hidden;
+  transition:max-height 0.45s var(--ease-out), padding 0.3s;
+}
+.faq-a.open { max-height:240px; padding-bottom:20px; }
+.faq-a p { font-size:15px; color:var(--mist); line-height:1.75; }
+
+/* ── Contact ─────────────────────────────────────────────────────── */
+.contact-split {
+  display:grid; grid-template-columns:1fr 1.3fr; gap:72px; align-items:start;
+}
+.contact-left h2 { margin-bottom:16px; }
+.contact-left .lead { margin-bottom:36px; }
+.contact-details { display:flex; flex-direction:column; gap:0; }
+.contact-row {
+  display:flex; align-items:center; gap:14px;
+  padding:16px 0; border-bottom:1px solid var(--wire);
+}
+.contact-row:first-child { border-top:1px solid var(--wire); }
+.contact-ic {
+  width:40px; height:40px; border-radius:10px; flex-shrink:0;
+  background:var(--lime-dim); border:1px solid rgba(185,245,58,0.15);
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+.contact-lbl { font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; color:var(--fog); font-weight:700; }
+.contact-val { font-size:15px; font-weight:600; }
+.contact-form-wrap {
+  background:var(--ink-2); border:1px solid var(--wire); border-radius:var(--r-xl); padding:40px;
+}
+.success-state { display:none; text-align:center; padding:24px 0; }
+.success-state.show { display:block; }
+.success-icon {
+  width:60px; height:60px; border-radius:50%; margin:0 auto 18px;
+  background:var(--lime-dim); border:2px solid var(--lime);
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+  animation:pop-in 0.5s var(--ease-bounce) both;
+}
+@keyframes pop-in { from{transform:scale(0)} to{transform:scale(1)} }
+.success-title { font-family:var(--f-display); font-size:22px; font-weight:900; margin-bottom:8px; }
+.success-body { font-size:14px; color:var(--mist); }
+
+/* ── Form Fields ─────────────────────────────────────────────────── */
+.field { margin-bottom:18px; position:relative; }
+.field label {
+  display:block; font-size:11.5px; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.1em; color:var(--mist); margin-bottom:8px;
+}
+.field input, .field select, .field textarea {
+  width:100%; padding:13px 16px;
+  background:var(--ink-3); border:1.5px solid var(--wire-md);
+  border-radius:var(--r-sm); color:var(--snow); font-size:14px;
+  outline:none; -webkit-appearance:none; appearance:none;
+  transition:border-color var(--t), box-shadow var(--t);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color:var(--lime); box-shadow:0 0 0 3px rgba(185,245,58,0.1);
+}
+.field input.err, .field select.err, .field textarea.err {
+  border-color:var(--red); box-shadow:0 0 0 3px rgba(248,113,113,0.1);
+}
+.field input::placeholder, .field textarea::placeholder { color:var(--fog); }
+.field select option { background:var(--ink-3); }
+.field textarea { resize:vertical; min-height:100px; }
+.field-err-msg { font-size:11.5px; color:var(--red); margin-top:6px; display:none; }
+.field-err-msg.show { display:block; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* ── Newsletter ──────────────────────────────────────────────────── */
+.newsletter-band {
+  background:linear-gradient(110deg, rgba(185,245,58,0.07), rgba(34,211,238,0.05));
+  border:1px solid rgba(185,245,58,0.15); border-radius:var(--r-xl);
+  padding:60px 48px; text-align:center;
+}
+.newsletter-band h2 { font-size:clamp(28px,4vw,42px); margin-bottom:10px; }
+.newsletter-band .lead { margin-bottom:32px; }
+.nl-form { display:flex; gap:10px; max-width:460px; margin:0 auto; }
+.nl-form input {
+  flex:1; padding:13px 18px;
+  background:var(--ink-2); border:1.5px solid var(--wire-md);
+  border-radius:var(--r-sm); color:var(--snow); font-size:14px; outline:none;
+  transition:border-color var(--t);
+}
+.nl-form input:focus { border-color:var(--lime); }
+.nl-form input::placeholder { color:var(--fog); }
+.nl-sub { font-size:12px; color:var(--fog); margin-top:14px; }
+
+/* ── CTA Band ────────────────────────────────────────────────────── */
+.cta-band { padding:108px 0; text-align:center; position:relative; overflow:hidden; }
+.cta-band::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 60% 60% at 30% 50%, rgba(185,245,58,0.07), transparent),
+    radial-gradient(ellipse 60% 60% at 70% 50%, rgba(34,211,238,0.05), transparent);
+}
+.cta-band h2 { position:relative; margin-bottom:16px; }
+.cta-band .lead { position:relative; margin-bottom:44px; }
+.cta-actions { position:relative; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+footer {
+  background:var(--ink-1); border-top:1px solid var(--wire); padding:64px 0 32px;
+}
+.foot-grid {
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr;
+  gap:40px; margin-bottom:52px;
+}
+.foot-brand .nav-logo { font-size:26px; display:block; margin-bottom:14px; }
+.foot-brand p { font-size:13.5px; color:var(--mist); line-height:1.7; max-width:230px; }
+.foot-col h5 {
+  font-family:var(--f-display); font-size:12.5px; font-weight:800;
+  text-transform:uppercase; letter-spacing:0.12em; margin-bottom:18px;
+}
+.foot-col a {
+  display:block; font-size:13.5px; color:var(--fog); margin-bottom:11px;
+  transition:color var(--t);
+}
+.foot-col a:hover { color:var(--lime); }
+.foot-bottom {
+  padding-top:28px; border-top:1px solid var(--wire);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+}
+.foot-copy { font-size:12.5px; color:var(--fog); }
+.foot-socials { display:flex; gap:8px; }
+.soc-btn {
+  width:34px; height:34px; border-radius:var(--r-sm);
+  border:1px solid var(--wire-md); background:transparent;
+  color:var(--fog); font-size:14px; cursor:none;
+  display:flex; align-items:center; justify-content:center;
+  transition:border-color var(--t), color var(--t), background var(--t);
+}
+.soc-btn:hover { border-color:var(--lime); color:var(--lime); background:var(--lime-dim); }
+
+/* ── Modal ───────────────────────────────────────────────────────── */
+.modal-bg {
+  position:fixed; inset:0; z-index:500;
+  background:rgba(5,7,9,0.82); backdrop-filter:blur(16px);
+  display:none; align-items:center; justify-content:center; padding:24px;
+}
+.modal-bg.show { display:flex; }
+.modal-box {
+  background:var(--ink-2); border:1px solid var(--wire-hi);
+  border-radius:var(--r-xl); padding:40px; width:100%; max-width:468px;
+  position:relative; max-height:92svh; overflow-y:auto;
+  animation:modal-pop 0.35s var(--ease-bounce) both;
+}
+@keyframes modal-pop {
+  from{opacity:0;transform:scale(0.9) translateY(16px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.modal-box::before {
+  content:''; position:absolute; top:-1px; left:15%; right:15%; height:1px;
+  background:linear-gradient(90deg, transparent, var(--lime), transparent);
+}
+.modal-x {
+  position:absolute; top:18px; right:18px;
+  width:32px; height:32px; border-radius:var(--r-sm);
+  background:var(--ink-3); border:1px solid var(--wire-md); cursor:none;
+  color:var(--mist); font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all var(--t);
+}
+.modal-x:hover { border-color:var(--lime); color:var(--lime); }
+.modal-eyebrow { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color:var(--lime); margin-bottom:8px; }
+.modal-title { font-family:var(--f-display); font-size:26px; font-weight:900; letter-spacing:-0.8px; margin-bottom:4px; }
+.modal-sub { font-size:13.5px; color:var(--mist); margin-bottom:28px; }
+.modal-switch { text-align:center; font-size:13px; color:var(--mist); margin-top:16px; }
+.modal-switch a { color:var(--lime); font-weight:600; }
+
+/* ── Toast ───────────────────────────────────────────────────────── */
+#toast-rack { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); z-index:9997; display:flex; flex-direction:column; gap:10px; align-items:center; pointer-events:none; }
+.toast {
+  background:var(--lime); color:#000; font-size:13.5px; font-weight:700;
+  padding:11px 24px; border-radius:99px; white-space:nowrap;
+  box-shadow:0 8px 28px var(--lime-glow);
+  animation:toast-in 0.4s var(--ease-bounce) both;
+}
+.toast.out { animation:toast-out 0.3s var(--ease-in) forwards; }
+@keyframes toast-in { from{opacity:0;transform:translateY(20px) scale(0.9)} to{opacity:1;transform:translateY(0) scale(1)} }
+@keyframes toast-out { to{opacity:0;transform:translateY(10px) scale(0.95)} }
+
+/* ── Scroll animations ──────────────────────────────────────────── */
+.fade-up {
+  opacity:0; transform:translateY(32px);
+  transition:opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+}
+.fade-up.in { opacity:1; transform:translateY(0); }
+.delay-1 { transition-delay:0.08s }
+.delay-2 { transition-delay:0.16s }
+.delay-3 { transition-delay:0.24s }
+.delay-4 { transition-delay:0.32s }
+.delay-5 { transition-delay:0.40s }
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media(max-width:1100px){
+  .feat-grid { grid-template-columns:repeat(2,1fr); }
+  .pricing-grid { grid-template-columns:1fr; max-width:400px; margin:0 auto; }
+  .testi-grid { grid-template-columns:1fr; }
+  .steps-row { grid-template-columns:repeat(2,1fr); }
+  .foot-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:860px){
+  .nav-links,.nav-actions .btn-ghost,.nav-actions .btn-lime { display:none; }
+  .hamburger { display:flex; }
+  .dash-body { flex-direction:column; }
+  .dash-sidebar { width:100%; flex-direction:row; flex-wrap:wrap; gap:2px; padding:12px; border-right:none; border-bottom:1px solid var(--wire); }
+  .stat-cards { grid-template-columns:repeat(2,1fr); }
+  .chart-row { grid-template-columns:1fr; }
+  .contact-split { grid-template-columns:1fr; gap:40px; }
+  .field-row { grid-template-columns:1fr; }
+}
+@media(max-width:600px){
+  .feat-grid { grid-template-columns:1fr; }
+  .steps-row { grid-template-columns:1fr; }
+  .hero-proof { padding:16px 20px; }
+  .proof-stat { padding:0 16px; }
+  .nav-wrap { padding:16px 20px; }
+  .container { padding:0 20px; }
+  .nl-form { flex-direction:column; }
+  .hero h1 { letter-spacing:-2px; }
+  .foot-grid { grid-template-columns:1fr; }
+  .foot-bottom { flex-direction:column; text-align:center; }
+  .table-head, .table-row { grid-template-columns:2fr 1fr 1fr; }
+  .table-head span:last-child, .table-row span:last-child { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- Toast rack -->
+<div id="toast-rack"></div>
+
+<!-- ╔════════ LOADER ════════╗ -->
+<div id="loader">
+  <div class="loader-wordmark">DiB</div>
+  <div class="loader-track"><div class="loader-fill"></div></div>
+  <div class="loader-status">Initializing platform…</div>
+</div>
+
+<!-- ╔════════ MOBILE DRAWER ════════╗ -->
+<div class="mobile-drawer" id="mobileDrawer">
+  <a href="#features" onclick="closeDrawer()">Features</a>
+  <a href="#dashboard" onclick="closeDrawer()">Dashboard</a>
+  <a href="#pricing" onclick="closeDrawer()">Pricing</a>
+  <a href="#faq" onclick="closeDrawer()">FAQ</a>
+  <a href="#contact" onclick="closeDrawer()">Contact</a>
+  <div class="mobile-drawer-actions">
+    <button class="btn btn-ghost btn-lg btn-full" onclick="closeDrawer();openModal('login')">Sign In</button>
+    <button class="btn btn-lime btn-lg btn-full" onclick="closeDrawer();openModal('signup')">Get Started</button>
+  </div>
+</div>
+
+<!-- ╔════════ NAV ════════╗ -->
+<nav id="nav">
+  <div class="nav-wrap">
+    <div class="nav-logo">DiB</div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="openModal('login')">Sign In</button>
+      <button class="btn btn-lime" onclick="openModal('signup')">Get Started →</button>
+      <button class="hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ╔════════ HERO ════════╗ -->
+<section class="hero" id="home">
+  <div class="hero-mesh">
+    <div class="mesh-blob blob-1"></div>
+    <div class="mesh-blob blob-2"></div>
+    <div class="mesh-blob blob-3"></div>
+  </div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-pill"><span class="pill-dot"></span>10,000+ creators onboarded · Live</div>
+    <h1>
+      <span class="h1-line">Where Brands</span>
+      <span class="h1-line h1-accent">Meet Creators</span>
+      <span class="h1-line">That Convert</span>
+    </h1>
+    <p class="hero-sub">DiB is the premium marketplace for brands that demand results and creators who deserve fair pay. No guesswork. No vanity metrics.</p>
+    <div class="hero-cta">
+      <button class="btn btn-lime btn-xl" onclick="openModal('brand-signup')">Start as a Brand →</button>
+      <button class="btn btn-outline-lime btn-xl" onclick="openModal('influencer-signup')">Join as a Creator</button>
+    </div>
+    <div class="hero-proof">
+      <div class="proof-stat"><div class="proof-num">12K+</div><div class="proof-label">Verified Creators</div></div>
+      <div class="proof-stat"><div class="proof-num">3.1K</div><div class="proof-label">Active Brands</div></div>
+      <div class="proof-stat"><div class="proof-num">$5.8M</div><div class="proof-label">Creator Earnings</div></div>
+      <div class="proof-stat"><div class="proof-num">99%</div><div class="proof-label">Campaign Success</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Strip -->
+<div class="trust-strip">
+  <div class="trust-inner">
+    <div class="trust-label">Trusted by</div>
+    <div class="trust-logos">
+      <div class="trust-logo">NovaTech</div>
+      <div class="trust-logo">Luminary</div>
+      <div class="trust-logo">PeakBrand</div>
+      <div class="trust-logo">Velora</div>
+      <div class="trust-logo">ArcFusion</div>
+      <div class="trust-logo">Stratum</div>
+      <div class="trust-logo">Helix</div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔════════ FEATURES ════════╗ -->
+<section class="section section-alt" id="features">
+  <div class="container">
+    <div class="section-head center fade-up">
+      <div class="eyebrow">Platform</div>
+      <h2 class="heading">Everything you need<br>to scale influence</h2>
+      <p class="lead">Built for both sides of the deal — with tools that make collaboration effortless and profitable.</p>
+    </div>
+    <div class="feat-grid fade-up">
+      <div class="feat-card"><div class="feat-tag">01 — Discovery</div><div class="feat-icon">🎯</div><h3>AI-Powered Matching</h3><p>Our model scores 40+ signals to surface creators whose audience genuinely mirrors your ideal customer — not just follower counts.</p></div>
+      <div class="feat-card"><div class="feat-tag">02 — Analytics</div><div class="feat-icon">📊</div><h3>Real Engagement Data</h3><p>Pull live stats direct from platform APIs. Detect fake followers, bots, and inflated reach before you commit a budget.</p></div>
+      <div class="feat-card"><div class="feat-tag">03 — Payments</div><div class="feat-icon">🔐</div><h3>Escrow & Milestones</h3><p>Funds held securely. Creators get paid on delivery, brands pay only for approved work. Built-in dispute mediation.</p></div>
+      <div class="feat-card"><div class="feat-tag">04 — Scale</div><div class="feat-icon">🌍</div><h3>Global Reach</h3><p>120+ countries, 30+ languages, every major platform. One dashboard to manage campaigns across the globe.</p></div>
+      <div class="feat-card"><div class="feat-tag">05 — Speed</div><div class="feat-icon">⚡</div><h3>10-Minute Onboarding</h3><p>Automated API verification pulls your real stats — no manual review queues, no waiting three business days.</p></div>
+      <div class="feat-card"><div class="feat-tag">06 — Support</div><div class="feat-icon">💬</div><h3>Human-First Support</h3><p>Average first response: 4 minutes. Dedicated account managers for Brand plans. Real people, not ticket queues.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ PROCESS ════════╗ -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-head center fade-up">
+      <div class="eyebrow">Process</div>
+      <h2 class="heading">From signup to<br>live campaign in 4 steps</h2>
+    </div>
+    <div class="steps-row fade-up">
+      <div class="step-tile"><div class="step-n">01</div><h3>Sign Up & Verify</h3><p>Create your profile. Our API integration verifies your platform data in real time — no manual screenshots required.</p></div>
+      <div class="step-tile"><div class="step-n">02</div><h3>Build Your Profile</h3><p>Showcase past campaigns, audience breakdowns, niche expertise, and a media kit. First impressions compound.</p></div>
+      <div class="step-tile"><div class="step-n">03</div><h3>Match & Negotiate</h3><p>AI surfaces curated matches daily. Send proposals, counter-offer, sign contracts — all inside DiB's secure workspace.</p></div>
+      <div class="step-tile"><div class="step-n">04</div><h3>Create & Get Paid</h3><p>Deliver, get approved, receive payment instantly. Track ROI in real time with attribution dashboards.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ DASHBOARD MOCKUP ════════╗ -->
+<section class="dash-section section-alt" id="dashboard">
+  <div class="container">
+    <div class="section-head fade-up">
+      <div class="eyebrow">Product Preview</div>
+      <h2 class="heading">A dashboard built<br>for clarity</h2>
+      <p class="lead">Switch between brand campaign view and creator earnings view — built to make the important stuff impossible to miss.</p>
+    </div>
+
+    <div class="fade-up">
+      <div class="dash-tabs" role="tablist">
+        <button class="dash-tab active" role="tab" aria-selected="true" onclick="switchDash('brand',this)">🏢 Brand View</button>
+        <button class="dash-tab" role="tab" aria-selected="false" onclick="switchDash('creator',this)">🎨 Creator View</button>
+      </div>
+
+      <!-- Brand Dashboard -->
+      <div class="dash-chrome" id="dash-brand">
+        <div class="dash-titlebar">
+          <div class="win-dots"><div class="win-dot dot-r"></div><div class="win-dot dot-y"></div><div class="win-dot dot-g"></div></div>
+          <div class="dash-url"><span class="url-icon">🔒</span>app.dib.so/brand/campaigns</div>
+        </div>
+        <div class="dash-body">
+          <div class="dash-sidebar">
+            <div class="sidebar-logo">DiB</div>
+            <div class="nav-item active"><span class="nav-icon">📊</span>Dashboard</div>
+            <div class="nav-item"><span class="nav-icon">🔍</span>Discover</div>
+            <div class="nav-item"><span class="nav-icon">📋</span>Campaigns</div>
+            <div class="nav-item"><span class="nav-icon">💬</span>Messages</div>
+            <div class="sidebar-section-label">Analytics</div>
+            <div class="nav-item"><span class="nav-icon">📈</span>Reports</div>
+            <div class="nav-item"><span class="nav-icon">💳</span>Billing</div>
+            <div class="nav-item"><span class="nav-icon">⚙️</span>Settings</div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-header-row">
+              <div class="dash-title">Campaign Overview</div>
+              <div class="dash-date">Apr 5, 2026 · Q2 Active</div>
+            </div>
+            <div class="stat-cards">
+              <div class="stat-card"><div class="stat-label">Total Reach</div><div class="stat-val">4.2M</div><div class="stat-delta">↑ +18% vs last month</div></div>
+              <div class="stat-card"><div class="stat-label">Avg. Engagement</div><div class="stat-val">6.8%</div><div class="stat-delta">↑ +2.1pp</div></div>
+              <div class="stat-card"><div class="stat-label">Active Creators</div><div class="stat-val">24</div><div class="stat-delta">↑ 6 new this week</div></div>
+              <div class="stat-card"><div class="stat-label">Campaign ROI</div><div class="stat-val">3.4×</div><div class="stat-delta">↑ On target</div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-card">
+                <div class="chart-head"><span class="chart-name">Reach Over Time</span><span class="chart-badge">↑ 18%</span></div>
+                <div class="spark-bars" id="brandChart"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><span class="chart-name">Content Mix</span><span class="chart-badge">Live</span></div>
+                <div class="donut-wrap">
+                  <svg class="donut" viewBox="0 0 90 90"><circle class="track" cx="45" cy="45" r="40"/><circle class="fill-1" cx="45" cy="45" r="40" transform="rotate(-90 45 45)"/><circle class="fill-2" cx="45" cy="45" r="40" transform="rotate(-90 45 45)"/></svg>
+                  <div class="donut-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--lime)"></div>Instagram — 60%</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>TikTok — 32%</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--fog)"></div>YouTube — 8%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="table-card">
+              <div class="table-head"><span>Creator</span><span>Followers</span><span>Engagement</span><span>Status</span></div>
+              <div class="table-row"><div class="creator-info"><div class="creator-ava" style="background:linear-gradient(135deg,#b9f53a,#22d3ee)">AK</div><div><div class="creator-name">Anaya Khan</div><div class="creator-handle">@anayacreates</div></div></div><span>284K</span><span>7.4%</span><span><div class="chip chip-lime">Live</div></span></div>
+              <div class="table-row"><div class="creator-info"><div class="creator-ava" style="background:linear-gradient(135deg,#22d3ee,#b9f53a)">RS</div><div><div class="creator-name">Rohan Singh</div><div class="creator-handle">@rohanfit</div></div></div><span>512K</span><span>5.9%</span><span><div class="chip chip-cyan">Review</div></span></div>
+              <div class="table-row"><div class="creator-info"><div class="creator-ava" style="background:linear-gradient(135deg,#fbbf24,#b9f53a)">PV</div><div><div class="creator-name">Priya Verma</div><div class="creator-handle">@priyabeauty</div></div></div><span>97K</span><span>9.2%</span><span><div class="chip chip-amber">Pending</div></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Creator Dashboard (hidden by default) -->
+      <div class="dash-chrome" id="dash-creator" style="display:none">
+        <div class="dash-titlebar">
+          <div class="win-dots"><div class="win-dot dot-r"></div><div class="win-dot dot-y"></div><div class="win-dot dot-g"></div></div>
+          <div class="dash-url"><span class="url-icon">🔒</span>app.dib.so/creator/earnings</div>
+        </div>
+        <div class="dash-body">
+          <div class="dash-sidebar">
+            <div class="sidebar-logo">DiB</div>
+            <div class="nav-item active"><span class="nav-icon">🏠</span>Home</div>
+            <div class="nav-item"><span class="nav-icon">💼</span>Opportunities</div>
+            <div class="nav-item"><span class="nav-icon">📁</span>My Portfolio</div>
+            <div class="nav-item"><span class="nav-icon">💬</span>Messages</div>
+            <div class="sidebar-section-label">Money</div>
+            <div class="nav-item"><span class="nav-icon">💰</span>Earnings</div>
+            <div class="nav-item"><span class="nav-icon">📄</span>Contracts</div>
+            <div class="nav-item"><span class="nav-icon">⚙️</span>Settings</div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-header-row">
+              <div class="dash-title">Creator Earnings</div>
+              <div class="dash-date">Apr 5, 2026</div>
+            </div>
+            <div class="stat-cards">
+              <div class="stat-card"><div class="stat-label">Total Earned</div><div class="stat-val">₹2.4L</div><div class="stat-delta">↑ +34% this quarter</div></div>
+              <div class="stat-card"><div class="stat-label">Active Deals</div><div class="stat-val">3</div><div class="stat-delta">↑ 2 new this week</div></div>
+              <div class="stat-card"><div class="stat-label">Profile Views</div><div class="stat-val">1.8K</div><div class="stat-delta">↑ +210 this week</div></div>
+              <div class="stat-card"><div class="stat-label">Avg. Deal Size</div><div class="stat-val">₹28K</div><div class="stat-delta">↑ Up from ₹22K</div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-card">
+                <div class="chart-head"><span class="chart-name">Monthly Earnings</span><span class="chart-badge">↑ 34%</span></div>
+                <div class="spark-bars" id="creatorChart"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><span class="chart-name">Platform Breakdown</span><span class="chart-badge">Live</span></div>
+                <div class="donut-wrap">
+                  <svg class="donut" viewBox="0 0 90 90"><circle class="track" cx="45" cy="45" r="40"/><circle class="fill-1" cx="45" cy="45" r="40" transform="rotate(-90 45 45)" style="stroke-dasharray:170 251"/><circle class="fill-2" cx="45" cy="45" r="40" transform="rotate(-90 45 45)" style="stroke-dasharray:60 251;stroke-dashoffset:-170"/></svg>
+                  <div class="donut-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--lime)"></div>Instagram — 68%</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>YouTube — 24%</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--fog)"></div>TikTok — 8%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="table-card">
+              <div class="table-head"><span>Brand</span><span>Amount</span><span>Platform</span><span>Status</span></div>
+              <div class="table-row"><div class="creator-info"><div class="creator-ava" style="background:linear-gradient(135deg,#b9f53a,#22d3ee)">NV</div><div><div class="creator-name">NovaTech India</div><div class="creator-handle">Product Launch</div></div></div><span>₹45K</span><span>Instagram</span><span><div class="chip chip-lime">Paid</div></span></div>
+              <div class="table-row"><div class="creator-info"><div class="creator-ava" style="background:linear-gradient(135deg,#fbbf24,#b9f53a)">LM</div><div><div class="creator-name">Luminary Co.</div><div class="creator-handle">Brand Awareness</div></div></div><span>₹28K</span><span>Reels</span><span><div class="chip chip-cyan">In Progress</div></span></div>
+              <div class="table-row"><div class="creator-info"><div class="creator-ava" style="background:linear-gradient(135deg,#22d3ee,#b9f53a)">VL</div><div><div class="creator-name">Velora Beauty</div><div class="creator-handle">Review Campaign</div></div></div><span>₹18K</span><span>YouTube</span><span><div class="chip chip-amber">Pending</div></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ PRICING ════════╗ -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-head center fade-up">
+      <div class="eyebrow">Pricing</div>
+      <h2 class="heading">Transparent pricing.<br>No hidden fees.</h2>
+      <p class="lead">Cancel anytime. Start free. Scale when you're ready.</p>
+    </div>
+    <div class="pricing-grid fade-up">
+      <div class="plan-card">
+        <div class="plan-tier">Creator — Free</div>
+        <div class="plan-price">$0</div>
+        <div class="plan-cadence">Free forever for creators</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats">
+          <li><span class="feat-check">✓</span>Unlimited brand connections</li>
+          <li><span class="feat-check">✓</span>Portfolio builder & media kit</li>
+          <li><span class="feat-check">✓</span>Analytics dashboard</li>
+          <li><span class="feat-check">✓</span>Direct messaging</li>
+          <li><span class="feat-check">✓</span>Secure escrow payments</li>
+        </ul>
+        <button class="btn btn-outline-lime btn-full btn-lg" onclick="openModal('influencer-signup')">Get Started Free →</button>
+      </div>
+
+      <div class="plan-card starred">
+        <div class="plan-badge">Most Popular</div>
+        <div class="plan-tier">Pro Creator</div>
+        <div class="plan-price"><sup>$</sup>9<span style="font-size:20px;font-weight:500">.99</span></div>
+        <div class="plan-cadence">per month · cancel anytime</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats">
+          <li><span class="feat-check">✓</span>Everything in Free</li>
+          <li><span class="feat-check">✓</span>Advanced audience analytics</li>
+          <li><span class="feat-check">✓</span>Priority brand matching</li>
+          <li><span class="feat-check">✓</span>Featured profile badge</li>
+          <li><span class="feat-check">✓</span>AI-generated media kit</li>
+          <li><span class="feat-check">✓</span>Sponsored gigs showcase</li>
+        </ul>
+        <button class="btn btn-lime btn-full btn-lg" onclick="openModal('influencer-signup')">Upgrade to Pro →</button>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-tier">Brand</div>
+        <div class="plan-price"><sup>$</sup>499<span style="font-size:16px;font-weight:400"> setup</span></div>
+        <div class="plan-cadence">+ $30/month after 14-day free trial</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-feats">
+          <li><span class="feat-check">✓</span>Verified brand badge</li>
+          <li><span class="feat-check">✓</span>Unlimited creator search + filters</li>
+          <li><span class="feat-check">✓</span>AI campaign matching</li>
+          <li><span class="feat-check">✓</span>Full campaign management suite</li>
+          <li><span class="feat-check">✓</span>Team seats & collaboration tools</li>
+          <li><span class="feat-check">✓</span>API access + webhooks</li>
+          <li><span class="feat-check">✓</span>Dedicated account manager</li>
+        </ul>
+        <button class="btn btn-lime btn-full btn-lg" onclick="openModal('brand-signup')">Start Free Trial →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ TESTIMONIALS ════════╗ -->
+<section class="section section-alt" id="testimonials">
+  <div class="container">
+    <div class="section-head center fade-up">
+      <div class="eyebrow">Testimonials</div>
+      <h2 class="heading">Trusted by brands<br>and creators alike</h2>
+    </div>
+    <div class="testi-grid fade-up">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"DiB cut our influencer vetting time by 80%. The fake-follower detection alone saved us from three costly mistakes in the first month."</p>
+        <div class="testi-author">
+          <div class="testi-ava">SC</div>
+          <div><div class="testi-name">Sarah Chen</div><div class="testi-role">Marketing Director, TechCorp</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"The AI media kit generator got me three brand deals in my first week. Serious brands take you seriously when your pitch looks this good."</p>
+        <div class="testi-author">
+          <div class="testi-ava">MJ</div>
+          <div><div class="testi-name">Marcus Johnson</div><div class="testi-role">Lifestyle Creator — 250K followers</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"We ran 12 micro-influencer campaigns in Q1. 3.8× average ROI. The escrow system means we never pay for content that doesn't meet the brief."</p>
+        <div class="testi-author">
+          <div class="testi-ava">ER</div>
+          <div><div class="testi-name">Emma Rodriguez</div><div class="testi-role">Founder, Beauty Brand Co.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ FAQ ════════╗ -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head center fade-up">
+      <div class="eyebrow">FAQ</div>
+      <h2 class="heading">Every question<br>answered honestly</h2>
+    </div>
+    <div class="faq-wrap fade-up">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What is the minimum follower count to join as a creator?<span class="faq-chevron">+</span></button>
+        <div class="faq-a"><p>We require at least 10,000 followers on one major platform (Instagram, YouTube, TikTok, Twitter/X). Micro-influencers are welcome — our brands often outperform macro campaigns with highly engaged niche audiences of 20K–100K.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How does the escrow payment system actually work?<span class="faq-chevron">+</span></button>
+        <div class="faq-a"><p>Brands deposit campaign funds before work begins. Creators receive payment within 24 hours of content approval. If a dispute arises, our mediation team investigates within 24 hours and issues a binding decision within 72 hours. Both parties agree to this upfront.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is there really a free trial for the Brand plan?<span class="faq-chevron">+</span></button>
+        <div class="faq-a"><p>Yes — full feature access for 14 days, no credit card required. The $499 setup fee and $30/month subscription only applies if you choose to continue after the trial. You can export all your data if you decide to leave.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Which platforms does DiB support for creator verification?<span class="faq-chevron">+</span></button>
+        <div class="faq-a"><p>We support Instagram, YouTube, TikTok, Twitter/X, LinkedIn, Pinterest, and Twitch. Snapchat and Threads are coming in Q3 2026. Creators can link multiple platforms — our dashboard shows cross-platform audience overlap to prevent double-counting.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How is DiB different from AspireIQ, Grin, or Influencer.co?<span class="faq-chevron">+</span></button>
+        <div class="faq-a"><p>We pull real-time API data (not self-reported). We charge brands, not creators — keeping creator incentives unbiased. We offer built-in contract management and milestone tracking. And our fake-follower detection is third-party audited, not internally built — so there's no conflict of interest.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What happens if a brand doesn't pay after content is approved?<span class="faq-chevron">+</span></button>
+        <div class="faq-a"><p>This can't happen on DiB. Brands must fund escrow before any creator begins work. The platform holds the funds — creators are never in a position of chasing payment. Brands lose escrow access until disputed funds are resolved.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ NEWSLETTER ════════╗ -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="newsletter-band fade-up">
+      <div class="eyebrow">Newsletter</div>
+      <h2 class="heading">The creator economy,<br>decoded weekly</h2>
+      <p class="lead">Platform shifts, brand strategy, creator earnings data — sent every Tuesday. 14,000+ subscribers.</p>
+      <form class="nl-form" onsubmit="handleNewsletter(event)" novalidate>
+        <input type="email" id="nl-email" placeholder="your@email.com" autocomplete="email" aria-label="Email">
+        <button type="submit" class="btn btn-lime btn-lg">Subscribe →</button>
+      </form>
+      <p class="nl-sub">No spam. Unsubscribe anytime. We never sell your data.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ CONTACT ════════╗ -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="contact-split">
+      <div class="contact-left fade-up">
+        <div class="eyebrow">Contact</div>
+        <h2 class="heading">Let's build<br>something great</h2>
+        <p class="lead">Enterprise deals, partnership inquiries, press, or just a question — we respond fast.</p>
+        <div class="contact-details">
+          <div class="contact-row"><div class="contact-ic">📧</div><div><div class="contact-lbl">Email</div><div class="contact-val">hello@dib.so</div></div></div>
+          <div class="contact-row"><div class="contact-ic">🏢</div><div><div class="contact-lbl">HQ</div><div class="contact-val">Patna, Bihar, India</div></div></div>
+          <div class="contact-row"><div class="contact-ic">⏱</div><div><div class="contact-lbl">Response SLA</div><div class="contact-val">Under 4 hours on business days</div></div></div>
+          <div class="contact-row"><div class="contact-ic">💼</div><div><div class="contact-lbl">Founder</div><div class="contact-val"><a href="https://www.linkedin.com/in/prince-kumar-16a7a33b9" target="_blank" rel="noopener noreferrer" style="color:var(--lime)">Prince Kumar → LinkedIn</a></div></div></div>
+        </div>
+      </div>
+      <div class="contact-form-wrap fade-up delay-2" id="contact-wrap">
+        <form id="contactForm" onsubmit="handleContact(event)" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="cf-name">Your Name</label>
+              <input type="text" id="cf-name" placeholder="Prince Kumar" autocomplete="name">
+              <div class="field-err-msg" id="cf-name-e">Please enter your name.</div>
+            </div>
+            <div class="field">
+              <label for="cf-email">Email</label>
+              <input type="email" id="cf-email" placeholder="prince@example.com" autocomplete="email">
+              <div class="field-err-msg" id="cf-email-e">Enter a valid email.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cf-sub">Topic</label>
+            <select id="cf-sub">
+              <option value="">Select a topic</option>
+              <option>Brand Partnership Inquiry</option>
+              <option>Creator Support</option>
+              <option>Enterprise / Bulk Pricing</option>
+              <option>Press & Media</option>
+              <option>Technical Issue</option>
+              <option>General Question</option>
+            </select>
+            <div class="field-err-msg" id="cf-sub-e">Please select a topic.</div>
+          </div>
+          <div class="field">
+            <label for="cf-msg">Message</label>
+            <textarea id="cf-msg" placeholder="Tell us what you're working on…" rows="4"></textarea>
+            <div class="field-err-msg" id="cf-msg-e">Message must be at least 10 characters.</div>
+          </div>
+          <button type="submit" class="btn btn-lime btn-full btn-lg" id="cf-submit">Send Message →</button>
+        </form>
+        <div class="success-state" id="cf-success">
+          <div class="success-icon">✅</div>
+          <div class="success-title">Message Sent!</div>
+          <p class="success-body">We'll reply to your email within 4 hours on business days. Check your inbox.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ CTA ════════╗ -->
+<section class="cta-band section-alt">
+  <div class="container">
+    <div class="fade-up">
+      <div class="eyebrow center">Ready?</div>
+      <h2 class="heading center">The future of influence<br>marketing starts here</h2>
+      <p class="lead center">Join 15,000+ brands and creators already building on DiB.</p>
+      <div class="cta-actions">
+        <button class="btn btn-lime btn-xl" onclick="openModal('brand-signup')">Start as a Brand</button>
+        <button class="btn btn-outline-lime btn-xl" onclick="openModal('influencer-signup')">Join as Creator</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔════════ FOOTER ════════╗ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="nav-logo">DiB</div>
+        <p>The premium marketplace connecting forward-thinking brands with authentic creators. Built in India 🇮🇳</p>
+      </div>
+      <div class="foot-col"><h5>Product</h5><a href="#features">Features</a><a href="#dashboard">Dashboard</a><a href="#pricing">Pricing</a><a href="#">API Docs</a></div>
+      <div class="foot-col"><h5>Company</h5><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a><a href="#">Press Kit</a></div>
+      <div class="foot-col"><h5>Resources</h5><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#">Help Centre</a><a href="#">Community</a></div>
+      <div class="foot-col"><h5>Legal</h5><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookie Policy</a><a href="#">GDPR</a></div>
+    </div>
+    <div class="foot-bottom">
+      <div class="foot-copy">© 2026 DiB — Dear Influencer Brand. Founded by <a href="https://www.linkedin.com/in/prince-kumar-16a7a33b9" target="_blank" rel="noopener noreferrer" style="color:var(--lime)">Prince Kumar</a>.</div>
+      <div class="foot-socials">
+        <button class="soc-btn" aria-label="Instagram">📸</button>
+        <button class="soc-btn" aria-label="Twitter/X">𝕏</button>
+        <button class="soc-btn" aria-label="LinkedIn">in</button>
+        <button class="soc-btn" aria-label="YouTube">▶</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ╔════════ MODALS ════════╗ -->
+<!-- Login -->
+<div class="modal-bg" id="m-login" onclick="bgClose(event,'login')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ml-t">
+    <button class="modal-x" onclick="closeModal('login')" aria-label="Close">✕</button>
+    <div class="modal-eyebrow">Sign In</div>
+    <h2 class="modal-title" id="ml-t">Welcome back</h2>
+    <p class="modal-sub">Access your DiB account</p>
+    <form onsubmit="handleLogin(event)" novalidate>
+      <div class="field"><label for="ml-e">Email</label><input type="email" id="ml-e" placeholder="you@example.com" autocomplete="email"><div class="field-err-msg" id="ml-e-err">Enter a valid email.</div></div>
+      <div class="field"><label for="ml-p">Password</label><input type="password" id="ml-p" placeholder="••••••••" autocomplete="current-password"><div class="field-err-msg" id="ml-p-err">Min. 8 characters.</div></div>
+      <button type="submit" class="btn btn-lime btn-full btn-lg" style="margin-bottom:14px">Sign In →</button>
+    </form>
+    <div class="modal-switch">New here? <a href="#" onclick="switchModal('login','signup')">Create a free account</a></div>
+  </div>
+</div>
+
+<!-- Sign Up -->
+<div class="modal-bg" id="m-signup" onclick="bgClose(event,'signup')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ms-t">
+    <button class="modal-x" onclick="closeModal('signup')" aria-label="Close">✕</button>
+    <div class="modal-eyebrow">Join DiB</div>
+    <h2 class="modal-title" id="ms-t">Create your account</h2>
+    <p class="modal-sub">Free forever — no credit card needed</p>
+    <form onsubmit="handleSignup(event)" novalidate>
+      <div class="field"><label for="ms-n">Full Name</label><input type="text" id="ms-n" placeholder="Prince Kumar" autocomplete="name"><div class="field-err-msg" id="ms-n-err">Please enter your name.</div></div>
+      <div class="field"><label for="ms-e">Email</label><input type="email" id="ms-e" placeholder="you@example.com" autocomplete="email"><div class="field-err-msg" id="ms-e-err">Enter a valid email.</div></div>
+      <div class="field"><label for="ms-p">Password</label><input type="password" id="ms-p" placeholder="Min. 8 characters" autocomplete="new-password"><div class="field-err-msg" id="ms-p-err">Min. 8 characters.</div></div>
+      <button type="submit" class="btn btn-lime btn-full btn-lg" style="margin-bottom:14px">Create Account →</button>
+    </form>
+    <div class="modal-switch">Already have an account? <a href="#" onclick="switchModal('signup','login')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- Brand Signup -->
+<div class="modal-bg" id="m-brand-signup" onclick="bgClose(event,'brand-signup')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mb-t">
+    <button class="modal-x" onclick="closeModal('brand-signup')" aria-label="Close">✕</button>
+    <div class="modal-eyebrow">Brand Registration</div>
+    <h2 class="modal-title" id="mb-t">Register your brand</h2>
+    <p class="modal-sub">14-day free trial · No credit card required</p>
+    <form onsubmit="handleBrandSignup(event)" novalidate>
+      <div class="field"><label for="mb-co">Company Name</label><input type="text" id="mb-co" placeholder="Acme Corp" autocomplete="organization"><div class="field-err-msg" id="mb-co-err">Enter your company name.</div></div>
+      <div class="field"><label for="mb-e">Business Email</label><input type="email" id="mb-e" placeholder="hello@company.com" autocomplete="email"><div class="field-err-msg" id="mb-e-err">Enter a valid email.</div></div>
+      <div class="field">
+        <label for="mb-ind">Industry</label>
+        <select id="mb-ind"><option value="">Select industry</option><option>Fashion & Apparel</option><option>Technology</option><option>Beauty & Cosmetics</option><option>Food & Beverage</option><option>Fitness & Wellness</option><option>Finance & Fintech</option><option>Travel & Hospitality</option><option>Education</option><option>Other</option></select>
+        <div class="field-err-msg" id="mb-ind-err">Please select your industry.</div>
+      </div>
+      <div class="field"><label for="mb-p">Password</label><input type="password" id="mb-p" placeholder="Min. 8 characters" autocomplete="new-password"><div class="field-err-msg" id="mb-p-err">Min. 8 characters.</div></div>
+      <p style="font-size:12px;color:var(--fog);margin-bottom:16px">After trial: $499 one-time setup + $30/month</p>
+      <button type="submit" class="btn btn-lime btn-full btn-lg">Start Free Trial →</button>
+    </form>
+  </div>
+</div>
+
+<!-- Creator Signup -->
+<div class="modal-bg" id="m-influencer-signup" onclick="bgClose(event,'influencer-signup')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mi-t">
+    <button class="modal-x" onclick="closeModal('influencer-signup')" aria-label="Close">✕</button>
+    <div class="modal-eyebrow">Creator Registration</div>
+    <h2 class="modal-title" id="mi-t">Join as a Creator</h2>
+    <p class="modal-sub">Free forever · 10K+ followers required</p>
+    <form onsubmit="handleInfluencerSignup(event)" novalidate>
+      <div class="field"><label for="mi-n">Full Name</label><input type="text" id="mi-n" placeholder="Your Name" autocomplete="name"><div class="field-err-msg" id="mi-n-err">Please enter your name.</div></div>
+      <div class="field"><label for="mi-e">Email</label><input type="email" id="mi-e" placeholder="you@example.com" autocomplete="email"><div class="field-err-msg" id="mi-e-err">Enter a valid email.</div></div>
+      <div class="field"><label for="mi-h">Primary Handle</label><input type="text" id="mi-h" placeholder="@yourhandle"><div class="field-err-msg" id="mi-h-err">Please enter your handle.</div></div>
+      <div class="field"><label for="mi-f">Follower Count</label><input type="number" id="mi-f" placeholder="e.g. 50000" min="10000"><div class="field-err-msg" id="mi-f-err">Minimum 10,000 followers required.</div></div>
+      <div class="field"><label for="mi-p">Password</label><input type="password" id="mi-p" placeholder="Min. 8 characters" autocomplete="new-password"><div class="field-err-msg" id="mi-p-err">Min. 8 characters.</div></div>
+      <button type="submit" class="btn btn-cyan btn-full btn-lg">Create Free Account →</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── Security: sanitize ──────────────────────────── */
+const sanitize = s => {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(String(s)));
+  return d.innerHTML;
+};
+
+/* ── Custom cursor ──────────────────────────────── */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; }, {passive:true});
+(function animCursor(){
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+// Hide on touch devices
+window.addEventListener('touchstart',()=>{ dot.style.opacity=0; ring.style.opacity=0; },{once:true,passive:true});
+
+/* ── Loader ─────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('gone'), 2100);
+});
+
+/* ── Nav scroll ─────────────────────────────────── */
+const nav = document.getElementById('nav');
+const onScroll = () => nav.classList.toggle('solid', window.scrollY > 24);
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ── Mobile drawer ──────────────────────────────── */
+const drawer    = document.getElementById('mobileDrawer');
+const hamburger = document.getElementById('hamburger');
+function toggleDrawer() {
+  const open = drawer.classList.toggle('open');
+  hamburger.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+function closeDrawer() {
+  drawer.classList.remove('open');
+  hamburger.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ── Dashboard tab switch ───────────────────────── */
+function switchDash(view, btn) {
+  document.querySelectorAll('.dash-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dash-brand').style.display  = view==='brand'   ? '' : 'none';
+  document.getElementById('dash-creator').style.display = view==='creator' ? '' : 'none';
+}
+
+/* ── Sparkline chart generator ──────────────────── */
+function buildChart(id, data) {
+  const wrap = document.getElementById(id);
+  if (!wrap) return;
+  const max = Math.max(...data);
+  data.forEach(v => {
+    const b = document.createElement('div');
+    b.className = 'sbar';
+    b.style.height = Math.max(6, Math.round((v/max)*70))+'px';
+    wrap.appendChild(b);
+  });
+}
+buildChart('brandChart',   [22,31,28,45,38,52,49,61,55,72,68,80,76,90,85]);
+buildChart('creatorChart', [15,22,18,30,28,36,40,38,50,46,58,55,67,63,72]);
+
+/* ── Scroll reveal ──────────────────────────────── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }});
+}, {threshold:0.08, rootMargin:'0px 0px -36px 0px'});
+document.querySelectorAll('.fade-up').forEach(el=>io.observe(el));
+
+/* ── FAQ accordion ──────────────────────────────── */
+function toggleFaq(btn) {
+  const item   = btn.closest('.faq-item');
+  const answer = item.querySelector('.faq-a');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.faq-a').classList.remove('open');
+  });
+  if (!isOpen) { item.classList.add('open'); answer.classList.add('open'); }
+}
+
+/* ── Modal system ───────────────────────────────── */
+const modalIds = ['login','signup','brand-signup','influencer-signup'];
+function openModal(id) {
+  closeAllModals();
+  const el = document.getElementById('m-'+id);
+  if (!el) return;
+  el.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  const form    = el.querySelector('form');
+  const success = el.querySelector('.success-state');
+  if (form)    { form.reset(); form.style.display=''; clearErrs(el); }
+  if (success) success.classList.remove('show');
+}
+function closeModal(id) {
+  const el = document.getElementById('m-'+id);
+  if (el) el.classList.remove('show');
+  document.body.style.overflow = '';
+}
+function closeAllModals() {
+  modalIds.forEach(id => {
+    const el = document.getElementById('m-'+id);
+    if (el) el.classList.remove('show');
+  });
+  document.body.style.overflow = '';
+}
+function bgClose(e, id) { if (e.target === e.currentTarget) closeModal(id); }
+function switchModal(from, to) { closeModal(from); setTimeout(()=>openModal(to), 240); }
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeAllModals(); });
+
+/* ── Validation helpers ─────────────────────────── */
+const isEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg; el.classList.add('show');
+  const inp = el.closest('.field')?.querySelector('input,select,textarea');
+  if (inp) inp.classList.add('err');
+}
+function clearErrs(ctx) {
+  ctx.querySelectorAll('.field-err-msg').forEach(e=>{ e.classList.remove('show'); });
+  ctx.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));
+}
+
+/* ── Form handlers ──────────────────────────────── */
+function handleLogin(e) {
+  e.preventDefault();
+  const box = e.target.closest('.modal-box');
+  clearErrs(box);
+  let ok = true;
+  if (!isEmail(document.getElementById('ml-e').value)) { showErr('ml-e-err','Enter a valid email.'); ok=false; }
+  if (document.getElementById('ml-p').value.length < 8) { showErr('ml-p-err','Min. 8 characters.'); ok=false; }
+  if (!ok) return;
+  const btn = e.target.querySelector('[type=submit]');
+  btn.textContent='Signing in…'; btn.classList.add('btn-loading');
+  setTimeout(()=>{ closeModal('login'); toast('✓ Signed in successfully!'); }, 1100);
+}
+
+function handleSignup(e) {
+  e.preventDefault();
+  const box = e.target.closest('.modal-box');
+  clearErrs(box);
+  let ok=true;
+  if (!document.getElementById('ms-n').value.trim()) { showErr('ms-n-err','Please enter your name.'); ok=false; }
+  if (!isEmail(document.getElementById('ms-e').value)) { showErr('ms-e-err','Enter a valid email.'); ok=false; }
+  if (document.getElementById('ms-p').value.length < 8) { showErr('ms-p-err','Min. 8 characters.'); ok=false; }
+  if (!ok) return;
+  const btn = e.target.querySelector('[type=submit]');
+  btn.textContent='Creating…'; btn.classList.add('btn-loading');
+  setTimeout(()=>{ closeModal('signup'); toast('✓ Account created! Check your email.'); }, 1100);
+}
+
+function handleBrandSignup(e) {
+  e.preventDefault();
+  const box = e.target.closest('.modal-box');
+  clearErrs(box);
+  let ok=true;
+  if (!document.getElementById('mb-co').value.trim()) { showErr('mb-co-err','Enter your company name.'); ok=false; }
+  if (!isEmail(document.getElementById('mb-e').value)) { showErr('mb-e-err','Enter a valid email.'); ok=false; }
+  if (!document.getElementById('mb-ind').value) { showErr('mb-ind-err','Select your industry.'); ok=false; }
+  if (document.getElementById('mb-p').value.length < 8) { showErr('mb-p-err','Min. 8 characters.'); ok=false; }
+  if (!ok) return;
+  const btn = e.target.querySelector('[type=submit]');
+  btn.textContent='Processing…'; btn.classList.add('btn-loading');
+  setTimeout(()=>{ closeModal('brand-signup'); toast('✓ Brand registered! Check your email.'); }, 1300);
+}
+
+function handleInfluencerSignup(e) {
+  e.preventDefault();
+  const box = e.target.closest('.modal-box');
+  clearErrs(box);
+  let ok=true;
+  if (!document.getElementById('mi-n').value.trim()) { showErr('mi-n-err','Enter your name.'); ok=false; }
+  if (!isEmail(document.getElementById('mi-e').value)) { showErr('mi-e-err','Enter a valid email.'); ok=false; }
+  if (!document.getElementById('mi-h').value.trim()) { showErr('mi-h-err','Enter your handle.'); ok=false; }
+  const fol = parseInt(document.getElementById('mi-f').value,10);
+  if (!fol || fol < 10000) { showErr('mi-f-err','Minimum 10,000 followers.'); ok=false; }
+  if (document.getElementById('mi-p').value.length < 8) { showErr('mi-p-err','Min. 8 characters.'); ok=false; }
+  if (!ok) return;
+  const btn = e.target.querySelector('[type=submit]');
+  btn.textContent='Creating…'; btn.classList.add('btn-loading');
+  setTimeout(()=>{ closeModal('influencer-signup'); toast('✓ Creator account live! Explore brand deals.'); }, 1200);
+}
+
+function handleContact(e) {
+  e.preventDefault();
+  const form = document.getElementById('contactForm');
+  const wrap = document.getElementById('contact-wrap');
+  clearErrs(wrap);
+  let ok=true;
+  if (!document.getElementById('cf-name').value.trim()) { showErr('cf-name-e','Enter your name.'); ok=false; }
+  if (!isEmail(document.getElementById('cf-email').value)) { showErr('cf-email-e','Enter a valid email.'); ok=false; }
+  if (!document.getElementById('cf-sub').value) { showErr('cf-sub-e','Select a topic.'); ok=false; }
+  if (document.getElementById('cf-msg').value.trim().length < 10) { showErr('cf-msg-e','Message too short (min 10 chars).'); ok=false; }
+  if (!ok) return;
+  const btn = document.getElementById('cf-submit');
+  btn.textContent='Sending…'; btn.classList.add('btn-loading');
+  setTimeout(()=>{
+    form.style.display='none';
+    document.getElementById('cf-success').classList.add('show');
+  }, 1200);
+}
+
+function handleNewsletter(e) {
+  e.preventDefault();
+  const input = document.getElementById('nl-email');
+  if (!isEmail(input.value)) {
+    input.style.borderColor='var(--red)';
+    setTimeout(()=>input.style.borderColor='',2000);
+    return;
+  }
+  const btn = e.target.querySelector('button');
+  btn.textContent='✓ Subscribed!'; btn.disabled=true; input.value='';
+  setTimeout(()=>{ btn.textContent='Subscribe →'; btn.disabled=false; },3500);
+}
+
+/* ── Toast notification ─────────────────────────── */
+function toast(msg) {
+  const rack = document.getElementById('toast-rack');
+  const t = document.createElement('div');
+  t.className='toast';
+  t.textContent = sanitize(msg);
+  rack.appendChild(t);
+  setTimeout(()=>{
+    t.classList.add('out');
+    setTimeout(()=>t.remove(),350);
+  },3800);
+}
+
+/* ── Feature card mouse tracking (radial glow) ──── */
+document.querySelectorAll('.feat-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+/* ── Smooth scroll for anchor links ─────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({behavior:'smooth',block:'start'}); }
+  });
+});
+</script>
+
+<!--
+╔══════════════════════════════════════════════════════════════════╗
+║  BACKEND INTEGRATION GUIDE — Step-by-Step                        ║
+╠══════════════════════════════════════════════════════════════════╣
+║                                                                   ║
+║  RECOMMENDED STACK                                                ║
+║  ─────────────────                                                ║
+║  Frontend:  Next.js 14 (App Router) + Tailwind CSS               ║
+║  Backend:   Node.js 20 + Express or Fastify                       ║
+║  Database:  PostgreSQL (Neon or Supabase) + Prisma ORM            ║
+║  Cache:     Redis (Upstash) for sessions & rate limiting          ║
+║  Auth:      Clerk (OAuth + 2FA + magic links, production-ready)   ║
+║  Payments:  Stripe Connect (creator payouts + brand escrow)       ║
+║  Storage:   Cloudflare R2 or AWS S3 (profile images, media kits) ║
+║  Email:     Resend (transactional) + Loops (marketing)            ║
+║  CDN/Edge:  Cloudflare (free tier covers most traffic)            ║
+║  Hosting:   Vercel (frontend) + Railway (backend API)             ║
+║                                                                   ║
+║  STEP-BY-STEP INTEGRATION                                         ║
+║  ──────────────────────────────────────────────────────────────── ║
+║                                                                   ║
+║  STEP 1: Convert HTML → Next.js                                   ║
+║    npx create-next-app@latest dib --typescript --tailwind         ║
+║    Copy sections as React components in /components/              ║
+║    Use next/font for Cabinet Grotesk + Instrument Sans            ║
+║                                                                   ║
+║  STEP 2: Auth (Clerk)                                             ║
+║    npm install @clerk/nextjs                                       ║
+║    Wrap app in <ClerkProvider> in layout.tsx                      ║
+║    Replace openModal('login') with <SignInButton>                 ║
+║    Replace openModal('signup') with <SignUpButton>                ║
+║    Use useUser() hook to get session on client                    ║
+║    Route middleware: clerkMiddleware() in middleware.ts            ║
+║                                                                   ║
+║  STEP 3: Database (PostgreSQL + Prisma)                           ║
+║    npm install prisma @prisma/client                               ║
+║    npx prisma init                                                 ║
+║    Define models: User, Brand, Creator, Campaign,                 ║
+║      Contract, Payment, Review                                    ║
+║    npx prisma migrate dev                                          ║
+║    Use prisma.user.create() in API routes                         ║
+║                                                                   ║
+║  STEP 4: API Routes (Next.js Route Handlers)                      ║
+║    /api/auth/[...clerk]/route.ts  → Clerk webhook                 ║
+║    /api/brands/route.ts           → CRUD brands                   ║
+║    /api/creators/route.ts         → CRUD creators                 ║
+║    /api/campaigns/route.ts        → Campaign management           ║
+║    /api/payments/route.ts         → Stripe webhook handler        ║
+║    /api/contact/route.ts          → Send contact email via Resend ║
+║    /api/newsletter/route.ts       → Subscribe to Loops            ║
+║                                                                   ║
+║  STEP 5: Payments (Stripe Connect)                                ║
+║    Brands pay into escrow: stripe.paymentIntents.create()         ║
+║    Creators onboard: stripe.accounts.create({type:'express'})     ║
+║    Release payment: stripe.transfers.create() on approval         ║
+║    Webhooks: handle payment_intent.succeeded, transfer.created    ║
+║                                                                   ║
+║  STEP 6: Contact Form (Resend)                                    ║
+║    In /api/contact/route.ts:                                      ║
+║    import { Resend } from 'resend';                                ║
+║    const resend = new Resend(process.env.RESEND_API_KEY);         ║
+║    await resend.emails.send({ from, to, subject, react: <Email/>})║
+║    Return { success: true } to update form UI                     ║
+║                                                                   ║
+║  STEP 7: Security Checklist                                       ║
+║    ✓ Helmet.js for HTTP security headers                          ║
+║    ✓ express-rate-limit (100 req/15min per IP on auth routes)     ║
+║    ✓ bcrypt(12) for password hashing (if self-managed auth)       ║
+║    ✓ JWT: 15min access token + 7d refresh token rotation          ║
+║    ✓ Zod schemas for all API input validation (server-side)       ║
+║    ✓ CSRF tokens on all mutation routes                           ║
+║    ✓ Prisma prevents SQL injection via parameterized queries      ║
+║    ✓ Row-Level Security in Postgres for multi-tenant data         ║
+║    ✓ Audit log every financial transaction                        ║
+║    ✓ Never store card data — Stripe handles PCI DSS               ║
+║    ✓ GDPR: /api/user/delete, consent_at timestamp in DB          ║
+║                                                                   ║
+║  STEP 8: Deploy                                                   ║
+║    1. Push to GitHub                                              ║
+║    2. Connect to Vercel → auto-deploys on push                    ║
+║    3. Add env vars in Vercel dashboard                            ║
+║    4. Add custom domain → Cloudflare DNS                          ║
+║    5. Enable Vercel Analytics + Speed Insights (free)             ║
+║    6. Set up Sentry for error tracking                            ║
+╚══════════════════════════════════════════════════════════════════╝
+-->
+</body>
+</html>
